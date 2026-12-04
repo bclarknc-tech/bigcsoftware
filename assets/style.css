@@ -468,3 +468,33 @@ body.pricing .tier-wrap { padding-bottom: 180px; }
 body.pricing { padding-bottom: 200px; }
 body.pricing .tier-wrap { padding-bottom: 220px; }
 }
+
+/* Slim homepage strip for the 2027 NCSS Annual Conference. */
+.event-strip{
+  background:var(--proof);
+  border-bottom:1px solid var(--border);
+  color:var(--navy);
+}
+.event-strip-inner{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:6px 18px;
+  padding-top:10px;
+  padding-bottom:10px;
+}
+.event-strip p{margin:0;font-size:15px;line-height:1.4}
+.event-strip-kicker{font-weight:700;color:var(--navy)}
+.event-strip-meta{color:var(--muted)}
+.event-strip-cta a{
+  color:var(--navy);
+  font-weight:600;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.event-strip-cta a:hover{color:var(--navy-hover)}
+@media (max-width:700px){
+.event-strip-inner{flex-direction:column;align-items:flex-start;gap:2px;padding-top:12px;padding-bottom:12px}
+.event-strip p{font-size:14px}
+.event-strip-cta a{display:inline-flex;align-items:center;min-height:44px}
+}
