@@ -51,6 +51,56 @@
 <p>Data comes as-is from each county's public GIS. BIGCS never adjusts or datum-shifts it. Coverage changes as counties update their systems. This list is preliminary and is still being reviewed.</p>
 <p><strong>Coverage varies by county, and we are adding fields as sources become available.</strong> A check mark means that item works for that county today. No check mark means it is not available there yet. Check your county below before you buy.</p>
 <p id="current-states"><strong>Currently available states (40):</strong> NC, SC, VA, TN, AK, AL, AR, AZ, CO, CT, DC, DE, FL, HI, IL, LA, MA, MD, MI, MN, MO, MS, MT, ND, NE, NJ, NM, NV, NY, OH, OR, PA, SD, TX, UT, VT, WA, WI, WV, WY.</p></section>
+<style>
+/* County lookup and notify form */
+.cov-lookup{max-width:var(--measure);margin:24px 0 0;padding:20px 22px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.cov-lookup h2,.cov-notify h2{font-size:20px;color:var(--navy);margin:0 0 6px}
+.cov-lookup .lk-sub,.cov-notify .nf-sub{font-size:14px;color:var(--muted);margin:0 0 14px}
+.lk-row{display:flex;gap:14px;flex-wrap:wrap}
+.lk-row label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--navy);flex:1 1 200px}
+.lk-row select,.lk-row input{font:400 16px Inter,sans-serif;color:var(--text);background:#fff;border:1px solid var(--border-strong);border-radius:8px;padding:11px 12px;width:100%}
+.lk-row select:focus,.lk-row input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(12,35,64,.15)}
+.lk-matches{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.lk-matches button{font:400 13px Inter,sans-serif;border:1px solid var(--border-strong);background:var(--proof);color:var(--navy);border-radius:999px;padding:4px 11px;cursor:pointer}
+.lk-result{margin-top:16px;border-top:1px solid var(--border);padding-top:14px}
+.lk-result h3{font-size:17px;color:var(--navy);margin:0 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lk-result .badge{position:static;transform:none;margin:0;line-height:1.4;letter-spacing:0;text-transform:none;font-size:11px;padding:1px 8px;border-radius:999px;font-weight:600;color:#fff}
+.lk-result .badge.available{background:var(--ok)}
+.lk-result .badge.coming-soon{background:#5c6b7a}
+.lk-result .badge.not-ready{background:#8a5a00}
+.lk-result .lk-tag{display:inline-block;font-size:11px;font-weight:600;background:var(--proof);color:var(--navy);border:1px solid var(--border-strong);border-radius:4px;padding:1px 6px}
+.lk-note{font-size:12px;color:var(--muted);margin:3px 0}
+.lk-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.lk-actions .btn{padding:10px 22px}
+.lk-msg{font-size:14px;color:var(--muted);margin:10px 0 0}
+.cov-notify{max-width:var(--measure);margin:28px 0 0}
+.cov-notify .interest-form{padding:22px}
+.notify-link{font:600 12px Inter,sans-serif;color:var(--navy);background:none;border:1px solid var(--border-strong);border-radius:999px;padding:2px 9px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.notify-link:hover{background:var(--proof)}
+.cov-state .ctl .notify-link{margin-left:4px}
+.lk-list{list-style:none;margin:8px 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px;font-size:13px}
+.lk-list li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding:3px 0}
+.lk-list .lk-k{color:var(--navy);font-weight:600}
+.lk-list .lk-v.y{color:var(--ok);font-weight:600}
+.lk-list .lk-v.n,.lk-list .lk-v.u{color:#8a96a3}
+.lk-list .lk-v.p{color:var(--navy);font-size:12px;font-weight:600}
+.lk-list li:has(.lk-v.src){grid-column:1/-1}
+.lk-list .lk-v.src{color:var(--muted);font-size:12px;text-align:right}
+.lk-sr{position:absolute;left:-9999px}
+@media (max-width:760px){.lk-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.cov-lookup{padding:16px}}
+</style>
+<section class="cov-lookup" id="county-lookup" aria-labelledby="lk-title">
+<h2 id="lk-title">County lookup</h2>
+<p class="lk-sub">Pick a state and type a county to see what BIGCS can bring into your drawing there, as listed on this page.</p>
+<div class="lk-row">
+<label for="lk-state"><span>State</span><select id="lk-state"></select></label>
+<label for="lk-county"><span>County</span><input id="lk-county" type="search" list="lk-counties" placeholder="Type a county (e.g. Union)" autocomplete="off" disabled><datalist id="lk-counties"></datalist></label>
+</div>
+<ul class="lk-matches" id="lk-matches" aria-label="Matching counties"></ul>
+<div class="lk-result" id="lk-result" aria-live="polite" hidden></div>
+<p class="lk-msg" id="lk-msg" role="status"></p>
+</section>
 <div class="cov-key"><strong>Key</strong><ul>
 <li><b>State Control</b> = control published by a state agency (e.g. NC Geodetic Survey)</li>
 <li><b>NGS Control</b> = National Geodetic Survey marks</li>
@@ -63,11 +113,153 @@
 <!--STATES-->
 </div>
 <p id="none" style="display:none">No counties match.</p>
+<section class="cov-notify form-wrap" id="notify" aria-labelledby="nf-title" style="margin-left:0;margin-right:0">
+<h2 id="nf-title">Notify me when my state or county is ready</h2>
+<p class="nf-sub">Tell us which state or county you need. We'll email you when BIGCS is ready there.</p>
+<form id="notify-form" class="interest-form" action="https://api.web3forms.com/submit" method="POST">
+<input type="hidden" name="access_key" value="63eb5f0b-9c15-4568-ad8e-18b3a46587cf">
+<input type="hidden" name="subject" id="nf-subject" value="BIGCS interest: coverage notify">
+<input type="hidden" name="from_name" value="bigcsoftware.com coverage notify form">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="f-row"><label><span class="lt">Name <span class="req">*</span></span><input type="text" name="name" required autocomplete="name"></label>
+<label><span class="lt">Firm <span class="opt">(optional)</span></span><input type="text" name="company" autocomplete="organization"></label></div>
+<label><span class="lt">Email <span class="req">*</span></span><input type="email" name="email" required autocomplete="email"></label>
+<label><span class="lt">State &amp; County needed <span class="req">*</span></span><input type="text" name="state_county" id="nf-where" required placeholder="e.g. Georgia, Fulton"></label>
+<button type="submit" class="btn btn-primary" id="nf-submit">Notify me</button>
+<p class="f-status" id="nf-status" role="status" aria-live="polite"></p>
+</form>
+<p class="f-fallback">Prefer email? <a href="mailto:sales@bigcsoftware.com?subject=BIGCS%20coverage%20notify">sales@bigcsoftware.com</a></p>
+</section>
 <p class="cov-owner-note" style="margin-top:18px">Owner names come from each county's public GIS records. Most print cleanly, but some counties publish names that are abbreviated, cut off or out of order, and those print the way the county stores them. Always confirm owner names with the official records.</p>
 <script>
 (function(){var q=document.getElementById('q');q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),any=false;
 document.querySelectorAll('.cov-state').forEach(function(d){var n=0;d.querySelectorAll('tbody tr').forEach(function(r){var m=!v||r.dataset.c.indexOf(v)>-1;r.style.display=m?'':'none';if(m)n++;});
 d.style.display=n?'':'none';d.open=!!(v&&n);if(n)any=true;});document.getElementById('none').style.display=any?'none':'';});})();
+</script>
+<script>
+(function(){
+var cov=document.getElementById('cov');if(!cov)return;
+var stSel=document.getElementById('lk-state'),cIn=document.getElementById('lk-county'),dl=document.getElementById('lk-counties');
+var matches=document.getElementById('lk-matches'),res=document.getElementById('lk-result'),msg=document.getElementById('lk-msg');
+var where=document.getElementById('nf-where'),nf=document.getElementById('notify-form'),subj=document.getElementById('nf-subject');
+var states=[];
+function txt(el){return (el&&el.textContent||'').replace(/\s+/g,' ').trim();}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+cov.querySelectorAll('details.cov-state').forEach(function(d){
+  var badge=d.querySelector('summary .badge');
+  var s={id:d.id,code:d.id.replace('st-','').toUpperCase(),name:txt(d.querySelector('summary > span')),coming:!!(badge&&badge.classList.contains('coming-soon')),el:d,counties:[]};
+  var heads=[].map.call(d.querySelectorAll('thead th'),txt);
+  d.querySelectorAll('tbody tr').forEach(function(r){
+    var th=r.querySelector('th');if(!th)return;
+    var nameEl=th.cloneNode(true),tags=[];
+    nameEl.querySelectorAll('span').forEach(function(sp){tags.push(txt(sp));sp.remove();});
+    var cells=[].map.call(r.querySelectorAll('td'),function(td){return {cls:(td.className||'').split(' ')[0],text:txt(td)};});
+    s.counties.push({name:txt(nameEl),tags:tags,cells:cells,heads:heads});
+  });
+  s.ctls=[].map.call(d.querySelectorAll(':scope > p.ctl'),txt);
+  states.push(s);
+});
+function countyStatus(s,c){
+  if(s.coming)return {label:'Coming soon',cls:'coming-soon',ready:false};
+  if(c.tags.some(function(t){return /not ready yet/i.test(t);}))return {label:'Not ready yet',cls:'not-ready',ready:false};
+  var partial=c.cells.some(function(x){return x.cls==='p';});
+  return {label:partial?'Available (Partial)':'Available',cls:'available',ready:true};
+}
+function place(s,c){return c?c.name+', '+s.name:s.name;}
+// State list: NC, SC first, then the rest alphabetically
+var first=['NC','SC'];
+var ordered=states.slice().sort(function(a,b){var ia=first.indexOf(a.code),ib=first.indexOf(b.code);if(ia>-1||ib>-1)return (ia<0?9:ia)-(ib<0?9:ib);return a.name.localeCompare(b.name);});
+stSel.innerHTML='<option value="">Select a state</option>'+ordered.map(function(s){return '<option value="'+esc(s.code)+'">'+esc(s.name)+(s.coming?' (Coming soon)':'')+'</option>';}).join('');
+var lastQ=null;
+function curState(){return states.filter(function(s){return s.code===stSel.value;})[0];}
+function fillCounties(s){
+  dl.innerHTML=s?s.counties.map(function(c){return '<option value="'+esc(c.name)+'">';}).join(''):'';
+  cIn.disabled=!s;
+}
+function findCounty(s,q){var n=norm(q);if(!n)return null;var exact=s.counties.filter(function(c){return norm(c.name)===n||norm(c.name).replace(/ county$/,'')===n.replace(/ county$/,'');});return exact[0]||null;}
+function showMatches(s,q){
+  matches.innerHTML='';var n=norm(q);if(!s||!n)return [];
+  var list=s.counties.filter(function(c){return norm(c.name).indexOf(n)>-1;}).slice(0,12);
+  list.forEach(function(c){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=c.name;b.addEventListener('click',function(){cIn.value=c.name;render();});li.appendChild(b);matches.appendChild(li);});
+  return list;
+}
+function notifyBtn(label,value){return '<button type="button" class="btn btn-ghost lk-notify" data-where="'+esc(value)+'">'+esc(label)+'</button>';}
+function render(){
+  lastQ=cIn.value.trim();
+  var s=curState();res.hidden=true;res.innerHTML='';msg.textContent='';
+  if(!s){matches.innerHTML='';return;}
+  var q=cIn.value.trim();
+  if(!q){
+    matches.innerHTML='';
+    if(s.coming){res.hidden=false;res.innerHTML='<h3>'+esc(s.name)+' <span class="badge coming-soon">Coming soon</span></h3>'+s.ctls.map(function(t){return '<p class="lk-note">'+esc(t)+'</p>';}).join('')+'<p class="lk-note">Pick a county above, or ask us to let you know when '+esc(s.name)+' is ready.</p><div class="lk-actions">'+notifyBtn('Notify me when available',s.name)+'<a class="btn btn-ghost" href="#'+s.id+'" data-open="'+s.id+'">See the '+esc(s.name)+' list</a></div>';}
+    else msg.textContent='Type a county in '+s.name+' to see its coverage.';
+    return;
+  }
+  var c=findCounty(s,q),list=showMatches(s,q);
+  if(!c&&list.length===1)c=list[0];
+  if(!c){if(!list.length)msg.textContent='No county named "'+q+'" is listed for '+s.name+'.';return;}
+  matches.innerHTML='';
+  var stt=countyStatus(s,c);
+  var h='<h3>'+esc(c.name)+', '+esc(s.name)+' <span class="badge '+stt.cls+'">'+esc(stt.label)+'</span>';
+  c.tags.forEach(function(t){if(!/not ready yet/i.test(t))h+=' <span class="lk-tag">'+esc(t)+'</span>';});
+  h+='</h3>';
+  if(s.coming)h+='<p class="lk-note">'+esc(s.name)+' is coming soon. The data below is what this page lists for this county so far.</p>';
+  h+='<ul class="lk-list">'+c.cells.map(function(x,i){
+    var label=c.heads[i+1]||'';
+    if(x.cls==='src')return '<li><span class="lk-k">'+esc(label)+'</span><span class="lk-v src">'+esc(x.text)+'</span></li>';
+    var v=x.cls==='p'?'Partial':x.cls==='y'?'\u2713':x.cls==='n'?'\u2013':'?';
+    var sr=x.cls==='p'?'':x.cls==='y'?'available':x.cls==='n'?'not available':'unknown';
+    return '<li><span class="lk-k">'+esc(label)+'</span><span class="lk-v '+esc(x.cls)+'">'+v+(sr?'<span class="lk-sr"> ('+sr+')</span>':'')+'</span></li>';
+  }).join('')+'</ul>';
+  s.ctls.forEach(function(t){h+='<p class="lk-note">'+esc(t)+'</p>';});
+  h+='<div class="lk-actions">';
+  if(stt.ready)h+='<a class="btn btn-primary" href="/trial.html">Request a trial</a>';
+  else h+=notifyBtn('Notify me when available',place(s,c));
+  h+='<a class="btn btn-ghost" href="#'+s.id+'" data-open="'+s.id+'">Show in the '+esc(s.name)+' list</a></div>';
+  res.hidden=false;res.innerHTML=h;
+}
+function goNotify(value){
+  if(value)where.value=value;
+  updSubject();
+  var box=document.getElementById('notify');
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(function(){var n=nf.querySelector('input[name="name"]');(where.value?n:where).focus({preventScroll:true});},450);
+}
+function updSubject(){subj.value='BIGCS interest: coverage notify'+(where.value.trim()?' - '+where.value.trim():'');}
+stSel.addEventListener('change',function(){cIn.value='';fillCounties(curState());render();});
+cIn.addEventListener('input',render);
+cIn.addEventListener('change',function(){if(cIn.value.trim()!==lastQ)render();});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.lk-notify,.notify-link');
+  if(b){e.preventDefault();e.stopPropagation();goNotify(b.getAttribute('data-where')||'');return;}
+  var o=e.target.closest('[data-open]');
+  if(o){var d=document.getElementById(o.getAttribute('data-open'));if(d)d.open=true;}
+});
+// Subtle "Notify me when available" on coming-soon states and not-ready counties
+states.forEach(function(s){
+  if(s.coming){
+    var sum=s.el.querySelector('summary'),a=document.createElement('button');
+    a.type='button';a.className='notify-link';a.textContent='Notify me when available';a.setAttribute('data-where',s.name);
+    sum.appendChild(a);
+  }
+});
+where.addEventListener('input',updSubject);
+var p=new URLSearchParams(location.search);
+if(p.get('state')){var want=p.get('state').toUpperCase();var s=states.filter(function(x){return x.code===want||x.name.toLowerCase()===p.get('state').toLowerCase();})[0];if(s){stSel.value=s.code;fillCounties(s);if(p.get('county'))cIn.value=p.get('county');render();}}
+if(location.hash==='#notify')setTimeout(function(){goNotify('');},200);
+nf.addEventListener('submit',function(e){
+  e.preventDefault();updSubject();
+  var btn=document.getElementById('nf-submit'),st=document.getElementById('nf-status');
+  btn.disabled=true;st.className='f-status';st.textContent='Sending...';
+  var fields={};new FormData(nf).forEach(function(v,k){fields[k]=v;});
+  fetch(nf.action,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(nf)})
+  .then(function(r){return r.json().then(function(j){if(!r.ok||!j.success)throw 0;});})
+  .then(function(){if(typeof window.gtag==='function'&&!(window.bigcsSkipLead&&window.bigcsSkipLead(fields)))window.gtag('event','generate_lead',{form:'coverage_notify'});nf.reset();updSubject();st.className='f-status ok';st.textContent="Thanks, we'll email you when it's ready.";})
+  .catch(function(){st.className='f-status err';st.innerHTML='Sorry, that did not go through. Please email <a href="mailto:sales@bigcsoftware.com?subject=BIGCS%20coverage%20notify">sales@bigcsoftware.com</a>.';})
+  .then(function(){btn.disabled=false;});
+});
+})();
 </script>
 </main>
 <footer>
