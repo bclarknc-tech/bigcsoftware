@@ -1,9 +1,9 @@
 {
  "product": "BIGCS",
- "version": "1.1.0-rc38",
- "min_version": "1.1.0-rc34",
- "released": "2026-12-07",
- "notes": "Map Layers now draws 2-ft lidar contours (Draw Contours (lidar), or type BCSCONT) clipped to your window or a distance around a parcel. Roads: a clear message when a road data source is down.",
+ "version": "1.1.0-rc43",
+ "min_version": "1.1.0-rc43",
+ "released": "2026-12-15",
+ "notes": "BIGCS 1.1.0-rc43 needs a fresh install: download BIGCS_1.1_Setup.exe from bigcsoftware.com and run it over your current install. Your saved label styles and drawing coordinate system are kept.",
  "files": [
   {
    "path": "cad/BIGCS.mnu.tpl",
