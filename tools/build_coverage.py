@@ -32,13 +32,13 @@ NAMES = {
     "AK": "Alaska", "AL": "Alabama", "AR": "Arkansas", "AZ": "Arizona",
     "CO": "Colorado", "CT": "Connecticut", "DC": "District of Columbia",
     "DE": "Delaware", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii",
-    "IA": "Iowa", "IL": "Illinois", "IN": "Indiana", "KS": "Kansas",
+    "IA": "Iowa", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "KS": "Kansas",
     "KY": "Kentucky", "LA": "Louisiana", "MA": "Massachusetts", "MD": "Maryland",
     "MI": "Michigan", "MN": "Minnesota", "MO": "Missouri", "MS": "Mississippi",
     "MT": "Montana", "NC": "North Carolina", "ND": "North Dakota",
     "NE": "Nebraska", "NJ": "New Jersey", "NM": "New Mexico", "NV": "Nevada",
     "NY": "New York", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon",
-    "PA": "Pennsylvania", "SC": "South Carolina", "SD": "South Dakota",
+    "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota",
     "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VA": "Virginia",
     "VT": "Vermont", "WA": "Washington", "WI": "Wisconsin", "WV": "West Virginia",
     "WY": "Wyoming",
@@ -54,9 +54,10 @@ CENSUS = {
 }
 AVAILABLE = {
     "AK", "AL", "AR", "AZ", "CO", "CT", "DC", "DE", "FL", "HI", "IL", "LA",
-    "MA", "MD", "MI", "MN", "MO", "MS", "MT", "NC", "ND", "NE", "NJ", "NM",
+    "MA", "MD", "MN", "MO", "MS", "MT", "NC", "ND", "NE", "NJ", "NM",
     "NV", "NY", "OH", "OR", "PA", "SC", "SD", "TN", "TX", "UT", "VA", "VT",
     "WA", "WI", "WV", "WY",
+    "GA", "IA", "ID", "RI",
 }
 PREFIX = ["NC", "SC", "GA", "VA", "TN"]
 # Towns on the old Virginia table that are not Census county-equivalents.
@@ -321,8 +322,8 @@ def main(path):
         print(f"{code} ready {ready} rows {nrows} kept_not_ready {kept} census {CENSUS.get(code, '-')} added {len(missing)}")
         if code == "VA" and nrows != 133:
             raise SystemExit(f"VA has {nrows} rows, expected 133")
-    if available_n != 40:
-        raise SystemExit(f"expected 40 Available states, built {available_n}")
+    if available_n != 43:
+        raise SystemExit(f"expected 43 Available states, built {available_n}")
     tpl = (root / "tools" / "coverage_template.html").read_text(encoding="utf-8")
     if "<!--STATES-->" not in tpl:
         raise SystemExit("coverage template is missing <!--STATES-->")
