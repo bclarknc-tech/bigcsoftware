@@ -266,6 +266,12 @@ body.home .testimonial{grid-area:quote;justify-self:center;width:min(100%,42rem)
 body.home .testimonial blockquote{margin:0}
 body.home .testimonial p{margin:0;color:var(--navy);font-size:1.5rem;line-height:1.45;font-weight:400}
 body.home .testimonial figcaption{margin:18px 0 0;color:var(--muted);font-size:15px;line-height:1.45;font-weight:600}
+body.home .testimonials{grid-area:quote;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
+body.home .testimonials .testimonial{grid-area:auto;justify-self:stretch;width:auto;display:flex;flex-direction:column}
+body.home .testimonials .testimonial blockquote{flex:1 1 auto}
+@media (max-width:900px){
+body.home .testimonials{grid-template-columns:1fr;gap:20px}
+}
 body.home .outcomes{grid-area:cards}
 body.home .features-grid{gap:28px}
 body.home .state-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;padding:0;margin:14px 0 0}
