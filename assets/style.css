@@ -271,6 +271,7 @@ body.home .testimonials .testimonial{grid-area:auto;justify-self:stretch;width:a
 body.home .testimonials .testimonial blockquote{flex:1 1 auto}
 @media (max-width:900px){
 body.home .testimonials{grid-template-columns:1fr;gap:20px}
+body.home.mock-combo .testimonials .testimonial + .testimonial{margin-top:0}
 }
 body.home .outcomes{grid-area:cards}
 body.home .features-grid{gap:28px}
