@@ -270,6 +270,14 @@ body.home .outcomes{grid-area:cards}
 body.home .features-grid{gap:28px}
 body.home .state-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;padding:0;margin:14px 0 0}
 body.home .state-chips li{border:1px solid #c5d2e2;background:#fff;color:var(--navy);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;letter-spacing:.04em}
+body.home .state-chips li{position:relative}
+body.home .state-chips li>a{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;cursor:pointer}
+body.home .state-chips li>a::after{content:"";position:absolute;inset:-1px;border-radius:999px}
+body.home .state-chips li:hover{background:#e7eef6;border-color:var(--navy)}
+body.mock-combo .proof .state-chips li:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.8)}
+body.home .state-chips li:focus-within{outline:2px solid var(--navy);outline-offset:3px}
+body.mock-combo .proof .state-chips li:focus-within{outline-color:#fff}
+body.home .state-chips li>a:focus{outline:none}
 body.home .card{padding:22px}
 body.home .card p{color:var(--muted)}
 body.home .cmd-jump{text-align:center;margin-top:20px;font-weight:600}
